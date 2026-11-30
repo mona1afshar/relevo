@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RELEVO — Business handover, managed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-white min-h-screen flex flex-col">
+
+<header class="border-b border-gray-200 sticky top-0 bg-white/95 backdrop-blur z-40">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+    <a href="#/" class="font-display text-2xl font-bold text-brand-dark shrink-0">RELEVO</a>
+
+    <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-gray-700">
+      <a href="#/browse" class="hover:text-brand-dark">Browse</a>
+      <a href="#/sell" class="hover:text-brand-dark">Sell</a>
+      <a href="#/how" class="hover:text-brand-dark">How it works</a>
+      <a id="nav-dashboard" href="#/seller" class="hover:text-brand-dark hidden">Dashboard</a>
+    </nav>
+
+    <div class="flex items-center gap-2 sm:gap-3">
+      <label for="role-switcher" class="text-xs text-gray-500 hidden sm:inline">Viewing as</label>
+      <select id="role-switcher" class="text-sm border border-gray-300 rounded-md px-2 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-brand-mid">
+        <option value="visitor">Visitor</option>
+        <option value="carmen">Carmen (seller)</option>
+        <option value="lucia">Lucía (buyer)</option>
+        <option value="adviser">Adviser</option>
+      </select>
+      <button id="reset-demo-btn" class="text-xs sm:text-sm px-2 sm:px-3 py-1.5 rounded-md border border-gray-300 text-gray-600 hover:bg-gray-50 whitespace-nowrap">Reset demo</button>
+    </div>
+  </div>
+  <nav class="md:hidden flex items-center gap-4 text-sm font-medium text-gray-700 px-4 pb-3 overflow-x-auto">
+    <a href="#/browse" class="hover:text-brand-dark whitespace-nowrap">Browse</a>
+    <a href="#/sell" class="hover:text-brand-dark whitespace-nowrap">Sell</a>
+    <a href="#/how" class="hover:text-brand-dark whitespace-nowrap">How it works</a>
+    <a id="nav-dashboard-mobile" href="#/seller" class="hover:text-brand-dark whitespace-nowrap hidden">Dashboard</a>
+  </nav>
+</header>
+
+<main id="app" class="flex-1 w-full"></main>
+
+<footer class="border-t border-gray-200 mt-auto">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 text-xs text-gray-500 flex flex-col sm:flex-row items-center justify-between gap-2">
+    <p>Prototype for a university project. Fictional data. No real payments.</p>
+    <p>No stock photography used — all avatars and icons are illustrative placeholders.</p>
+  </div>
+</footer>
+
+<div id="toast-root" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

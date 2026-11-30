@@ -1,0 +1,104 @@
+:root {
+  --relevo-dark: #2F4F3F;
+  --relevo-mid: #4A8564;
+  --relevo-mint: #D3EADF;
+  --relevo-text: #1A1A1A;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: var(--relevo-text);
+}
+
+.font-display {
+  font-family: 'Oswald', sans-serif;
+  letter-spacing: 0.02em;
+}
+
+.text-brand-dark { color: var(--relevo-dark); }
+.text-brand-mid { color: var(--relevo-mid); }
+.bg-brand-dark { background-color: var(--relevo-dark); }
+.bg-brand-mid { background-color: var(--relevo-mid); }
+.bg-brand-mint { background-color: var(--relevo-mint); }
+.border-brand-dark { border-color: var(--relevo-dark); }
+.border-brand-mid { border-color: var(--relevo-mid); }
+
+.btn-primary {
+  background-color: var(--relevo-dark);
+  color: white;
+  transition: background-color 0.15s ease;
+}
+.btn-primary:hover { background-color: var(--relevo-mid); }
+
+.btn-secondary {
+  background-color: white;
+  color: var(--relevo-dark);
+  border: 1.5px solid var(--relevo-dark);
+  transition: background-color 0.15s ease;
+}
+.btn-secondary:hover { background-color: var(--relevo-mint); }
+
+.badge-verified {
+  background-color: #DCF2E3;
+  color: #1F6B3D;
+}
+.badge-pending {
+  background-color: #FDF0D5;
+  color: #9A6B00;
+}
+.badge-adviser {
+  background-color: var(--relevo-mint);
+  color: var(--relevo-dark);
+}
+
+.confidential-blur {
+  filter: blur(5px);
+  user-select: none;
+  pointer-events: none;
+}
+
+.avatar-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background-color: var(--relevo-mint);
+  color: var(--relevo-dark);
+  font-weight: 700;
+  font-family: 'Oswald', sans-serif;
+  flex-shrink: 0;
+}
+
+.progress-track {
+  background-color: #E5E7EB;
+}
+.progress-fill {
+  background-color: var(--relevo-mid);
+  transition: width 0.3s ease;
+}
+
+.stage-pill {
+  background-color: #F3F4F6;
+  color: #6B7280;
+}
+.stage-pill.active {
+  background-color: var(--relevo-dark);
+  color: white;
+}
+.stage-pill.done {
+  background-color: var(--relevo-mint);
+  color: var(--relevo-dark);
+}
+
+.toast {
+  animation: toast-in 0.2s ease, toast-out 0.2s ease 2.3s forwards;
+}
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes toast-out { to { opacity: 0; } }
+
+.card-hover { transition: box-shadow 0.15s ease, transform 0.15s ease; }
+.card-hover:hover { box-shadow: 0 8px 24px rgba(47,79,63,0.12); transform: translateY(-2px); }
+
+input[type="radio"], input[type="checkbox"] {
+  accent-color: var(--relevo-dark);
+}
