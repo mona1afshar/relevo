@@ -97,6 +97,65 @@ function app() {
   return document.getElementById('app');
 }
 
+/* ---------- speak aloud (seller side) ---------- */
+
+let speakText = '';
+
+function setSpeakText(text) {
+  speakText = text;
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  resetSpeakButtonLabel();
+  const btn = document.getElementById('speak-btn');
+  if (!btn || !('speechSynthesis' in window)) return;
+  btn.classList.remove('hidden');
+  btn.classList.add('inline-flex');
+}
+
+function clearSpeakText() {
+  speakText = '';
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  const btn = document.getElementById('speak-btn');
+  if (!btn) return;
+  btn.classList.add('hidden');
+  btn.classList.remove('inline-flex');
+  resetSpeakButtonLabel();
+}
+
+function resetSpeakButtonLabel() {
+  const icon = document.getElementById('speak-btn-icon');
+  const label = document.getElementById('speak-btn-label');
+  if (icon) icon.textContent = '🔊';
+  if (label) label.textContent = 'Read this page aloud';
+}
+
+function toggleSpeak() {
+  if (!('speechSynthesis' in window) || !speakText) return;
+  if (window.speechSynthesis.speaking) {
+    window.speechSynthesis.cancel();
+    resetSpeakButtonLabel();
+    return;
+  }
+  const utterance = new SpeechSynthesisUtterance(speakText);
+  utterance.rate = 0.9;
+  utterance.onend = resetSpeakButtonLabel;
+  utterance.onerror = resetSpeakButtonLabel;
+  const icon = document.getElementById('speak-btn-icon');
+  const label = document.getElementById('speak-btn-label');
+  if (icon) icon.textContent = '⏹';
+  if (label) label.textContent = 'Stop reading';
+  window.speechSynthesis.speak(utterance);
+}
+
+function wireSpeakButton() {
+  const btn = document.getElementById('speak-btn');
+  if (!btn) return;
+  if (!('speechSynthesis' in window)) {
+    btn.remove();
+    return;
+  }
+  btn.addEventListener('click', toggleSpeak);
+}
+
 function getListing(id) {
   return LISTINGS.find((l) => l.id === id);
 }
@@ -142,6 +201,7 @@ function route() {
   const path = hash.replace(/^#/, '') || '/';
   const segments = path.split('/').filter(Boolean);
   window.scrollTo(0, 0);
+  clearSpeakText();
 
   if (segments.length === 0) return renderLanding();
 
@@ -322,7 +382,9 @@ function renderSellOnboarding() {
       </div>`;
   }).join('<div class="h-px bg-gray-200 flex-1 mt-5"></div>');
 
+  const sv = (v) => (v && String(v).trim() ? v : 'not filled in yet');
   let stepHtml = '';
+  let speakSummary = '';
   if (step === 1) {
     stepHtml = `
       <h3 class="font-display text-2xl font-semibold text-brand-dark mb-5">Business basics</h3>
@@ -334,6 +396,7 @@ function renderSellOnboarding() {
         ${field('Reason for sale', c.basics.reasonForSale, "updateCarmenField('basics','reasonForSale',this.value)")}
       </div>
     `;
+    speakSummary = `Step 1 of 4: Business basics. Business name: ${sv(c.basics.name)}. Sector: ${sv(c.basics.sector)}. City: ${sv(c.basics.city)}. Years trading: ${sv(c.basics.yearsTrading)}. Reason for sale: ${sv(c.basics.reasonForSale)}. When you are ready, press Next to continue.`;
   } else if (step === 2) {
     stepHtml = `
       <h3 class="font-display text-2xl font-semibold text-brand-dark mb-5">The numbers</h3>
@@ -345,6 +408,7 @@ function renderSellOnboarding() {
         ${field('Supplies cost', c.numbers.suppliesCost, "updateCarmenField('numbers','suppliesCost',this.value)")}
       </div>
     `;
+    speakSummary = `Step 2 of 4: The numbers. Annual revenue, last 3 years: ${sv(c.numbers.revenue3y)}. Net result: ${sv(c.numbers.netResult)}. Rent cost: ${sv(c.numbers.rentCost)}. Staff cost: ${sv(c.numbers.staffCost)}. Supplies cost: ${sv(c.numbers.suppliesCost)}. When you are ready, press Next to continue.`;
   } else if (step === 3) {
     stepHtml = `
       <h3 class="font-display text-2xl font-semibold text-brand-dark mb-5">Assets, suppliers and staff</h3>
@@ -356,6 +420,7 @@ function renderSellOnboarding() {
         ${field('Will staff stay?', c.assetsStaff.staffStay, "updateCarmenField('assetsStaff','staffStay',this.value)")}
       </div>
     `;
+    speakSummary = `Step 3 of 4: Assets, suppliers and staff. Assets included: ${sv(c.assetsStaff.assets)}. Key suppliers: ${sv(c.assetsStaff.suppliers)}. Staff count: ${sv(c.assetsStaff.staffCount)}. Staff roles: ${sv(c.assetsStaff.staffRoles)}. Will staff stay: ${sv(c.assetsStaff.staffStay)}. When you are ready, press Next to continue.`;
   } else {
     const docRows = c.documents.map((d) => `
       <div class="flex items-center justify-between gap-3 border border-gray-200 rounded-lg px-4 py-4">
@@ -381,12 +446,16 @@ function renderSellOnboarding() {
       <h4 class="text-lg font-semibold text-gray-800 mb-3">Documents checklist</h4>
       <div class="space-y-3">${docRows}</div>
     `;
+    const docsSpoken = c.documents.map((d) => `${d.label}: ${d.status === 'verified' ? 'Verified' : 'Pending, press Upload to verify it'}.`).join(' ');
+    speakSummary = `Step 4 of 4: Owner dependence and documents. Owner dependence: ${sv(c.assetsStaff.dependence)}. What only you know: ${sv(c.assetsStaff.dependenceNotes)}. Documents checklist: ${docsSpoken} When you are ready, press Continue to checkout to finish.`;
   }
 
   const backBtn = step > 1 ? `<button onclick="carmenGoStep(${step - 1})" class="btn-secondary rounded-lg px-7 py-4 text-lg font-semibold">Back</button>` : '<span></span>';
   const nextBtn = step < 4
     ? `<button onclick="carmenGoStep(${step + 1})" class="btn-primary rounded-lg px-7 py-4 text-lg font-semibold">Next</button>`
     : `<a href="#/sell/checkout" class="btn-primary rounded-lg px-7 py-4 text-lg font-semibold inline-block">Continue to checkout</a>`;
+
+  setSpeakText(speakSummary);
 
   app().innerHTML = sectionWrap(`
     <h1 class="font-display text-2xl sm:text-3xl font-bold text-brand-dark mb-1">List your business</h1>
@@ -432,6 +501,12 @@ window.payNow = payNow;
 
 function renderCheckout() {
   const paid = state.carmen.paid;
+
+  setSpeakText(paid
+    ? `Payment confirmed. Horno San Lorenzo is now live in the marketplace feed. You can view the marketplace or view your live listing.`
+    : `Pricing and checkout. Choose a plan to prepare and list your business. Free plan: no cost. Includes registering and browsing the marketplace, and a first interview with a RELEVO adviser. Preparation package: ${fmtEUR(PRICING.prepFee)}. Includes an assigned adviser, ${ADVISER.name}, a standardised verified dossier, document verification, a listing in the marketplace feed, and confidential mode until screening. There is also a success fee of 6 percent of the sale price, only charged if your business is transferred. Enter your card details below — this is a demo, no real payment will be taken — and press Pay ${fmtEUR(PRICING.prepFee)} when you are ready.`
+  );
+
   app().innerHTML = sectionWrap(`
     <h1 class="font-display text-2xl sm:text-3xl font-bold text-brand-dark mb-1">Pricing and checkout</h1>
     <p class="text-lg text-gray-700 mb-8">Choose a plan to prepare and list your business.</p>
@@ -1009,6 +1084,8 @@ function renderSellerDashboard() {
   const max = Math.max(...views);
   const bars = views.map((v, i) => `<rect x="${i * 32}" y="${80 - (v / max) * 70}" width="22" height="${(v / max) * 70}" fill="#4A8564" rx="3"></rect>`).join('');
 
+  setSpeakText(`Seller dashboard for Horno San Lorenzo. Status: ${live ? 'Live' : 'Draft'}. Views this week: 169. Saves: 14. Screened buyers: ${state.lucia.approved ? 1 : 0}. Confidential mode is currently ${state.carmen.confidentialMode ? 'on' : 'off'}; only screened buyers see your full details.`);
+
   app().innerHTML = sectionWrap(`
     <h1 class="font-display text-2xl sm:text-3xl font-bold text-brand-dark mb-1">Seller dashboard</h1>
     <p class="text-lg text-gray-600 mb-6">Horno San Lorenzo</p>
@@ -1084,6 +1161,7 @@ function renderAdviserDashboard() {
 function init() {
   state = loadState();
   wireHeader();
+  wireSpeakButton();
   route();
   window.addEventListener('hashchange', route);
 }
