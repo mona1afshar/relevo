@@ -316,28 +316,28 @@ function renderSellOnboarding() {
     const n = i + 1;
     const stateCls = n < step ? 'bg-brand-mid text-white' : n === step ? 'bg-brand-dark text-white' : 'bg-gray-200 text-gray-500';
     return `
-      <div class="flex-1 flex flex-col items-center gap-1.5 min-w-[70px]">
-        <div class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold ${stateCls}">${n}</div>
-        <p class="text-[11px] text-center text-gray-600 leading-tight">${label}</p>
+      <div class="flex-1 flex flex-col items-center gap-2 min-w-[80px]">
+        <div class="w-11 h-11 rounded-full flex items-center justify-center text-lg font-semibold ${stateCls}">${n}</div>
+        <p class="text-sm text-center text-gray-700 leading-tight font-medium">${label}</p>
       </div>`;
-  }).join('<div class="h-px bg-gray-200 flex-1 mt-4"></div>');
+  }).join('<div class="h-px bg-gray-200 flex-1 mt-5"></div>');
 
   let stepHtml = '';
   if (step === 1) {
     stepHtml = `
-      <h3 class="font-display text-xl font-semibold text-brand-dark mb-4">Business basics</h3>
-      <div class="grid sm:grid-cols-2 gap-4">
+      <h3 class="font-display text-2xl font-semibold text-brand-dark mb-5">Business basics</h3>
+      <div class="space-y-5">
         ${field('Business name', c.basics.name, "updateCarmenField('basics','name',this.value)")}
         ${field('Sector', c.basics.sector, "updateCarmenField('basics','sector',this.value)")}
         ${field('City', c.basics.city, "updateCarmenField('basics','city',this.value)")}
         ${field('Years trading', c.basics.yearsTrading, "updateCarmenField('basics','yearsTrading',this.value)")}
+        ${field('Reason for sale', c.basics.reasonForSale, "updateCarmenField('basics','reasonForSale',this.value)")}
       </div>
-      <div class="mt-4">${field('Reason for sale', c.basics.reasonForSale, "updateCarmenField('basics','reasonForSale',this.value)", true)}</div>
     `;
   } else if (step === 2) {
     stepHtml = `
-      <h3 class="font-display text-xl font-semibold text-brand-dark mb-4">The numbers</h3>
-      <div class="grid sm:grid-cols-2 gap-4">
+      <h3 class="font-display text-2xl font-semibold text-brand-dark mb-5">The numbers</h3>
+      <div class="space-y-5">
         ${field('Annual revenue, last 3 years', c.numbers.revenue3y, "updateCarmenField('numbers','revenue3y',this.value)")}
         ${field('Net result', c.numbers.netResult, "updateCarmenField('numbers','netResult',this.value)")}
         ${field('Rent cost', c.numbers.rentCost, "updateCarmenField('numbers','rentCost',this.value)")}
@@ -347,8 +347,8 @@ function renderSellOnboarding() {
     `;
   } else if (step === 3) {
     stepHtml = `
-      <h3 class="font-display text-xl font-semibold text-brand-dark mb-4">Assets, suppliers and staff</h3>
-      <div class="grid sm:grid-cols-2 gap-4">
+      <h3 class="font-display text-2xl font-semibold text-brand-dark mb-5">Assets, suppliers and staff</h3>
+      <div class="space-y-5">
         ${field('Assets included', c.assetsStaff.assets, "updateCarmenField('assetsStaff','assets',this.value)")}
         ${field('Key suppliers', c.assetsStaff.suppliers, "updateCarmenField('assetsStaff','suppliers',this.value)")}
         ${field('Staff count', c.assetsStaff.staffCount, "updateCarmenField('assetsStaff','staffCount',this.value)")}
@@ -358,18 +358,18 @@ function renderSellOnboarding() {
     `;
   } else {
     const docRows = c.documents.map((d) => `
-      <div class="flex items-center justify-between gap-3 border border-gray-200 rounded-lg px-4 py-3">
-        <span class="text-sm text-gray-700">${escapeHtml(d.label)}</span>
+      <div class="flex items-center justify-between gap-3 border border-gray-200 rounded-lg px-4 py-4">
+        <span class="text-base text-gray-700">${escapeHtml(d.label)}</span>
         ${d.status === 'verified'
-          ? badge('Verified', 'verified')
-          : `<button onclick="carmenUploadDoc('${d.id}')" class="btn-secondary text-xs px-3 py-1.5 rounded-md font-medium">Upload</button>`}
+          ? `<span class="badge-verified text-sm font-medium px-3 py-1.5 rounded-full">Verified</span>`
+          : `<button onclick="carmenUploadDoc('${d.id}')" class="btn-secondary text-base px-5 py-3 rounded-md font-semibold">Upload</button>`}
       </div>`).join('');
     stepHtml = `
-      <h3 class="font-display text-xl font-semibold text-brand-dark mb-2">Owner dependence and documents</h3>
-      <div class="grid sm:grid-cols-2 gap-4 mb-5">
+      <h3 class="font-display text-2xl font-semibold text-brand-dark mb-5">Owner dependence and documents</h3>
+      <div class="space-y-5 mb-6">
         <div>
-          <label class="text-sm font-medium text-gray-700 block mb-1">Owner dependence</label>
-          <select onchange="updateCarmenField('assetsStaff','dependence',this.value)" class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm">
+          <label class="text-base font-semibold text-gray-700 block mb-2">Owner dependence</label>
+          <select onchange="updateCarmenField('assetsStaff','dependence',this.value)" class="w-full border-2 border-gray-300 rounded-md px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-brand-mid">
             <option value="" ${!c.assetsStaff.dependence ? 'selected' : ''}>Select...</option>
             <option value="low" ${c.assetsStaff.dependence === 'low' ? 'selected' : ''}>Low</option>
             <option value="medium" ${c.assetsStaff.dependence === 'medium' ? 'selected' : ''}>Medium</option>
@@ -378,34 +378,34 @@ function renderSellOnboarding() {
         </div>
         ${field('What only you know', c.assetsStaff.dependenceNotes, "updateCarmenField('assetsStaff','dependenceNotes',this.value)")}
       </div>
-      <h4 class="font-medium text-gray-800 mb-2">Documents checklist</h4>
-      <div class="space-y-2">${docRows}</div>
+      <h4 class="text-lg font-semibold text-gray-800 mb-3">Documents checklist</h4>
+      <div class="space-y-3">${docRows}</div>
     `;
   }
 
-  const backBtn = step > 1 ? `<button onclick="carmenGoStep(${step - 1})" class="btn-secondary rounded-lg px-5 py-2.5 font-medium">Back</button>` : '<span></span>';
+  const backBtn = step > 1 ? `<button onclick="carmenGoStep(${step - 1})" class="btn-secondary rounded-lg px-7 py-4 text-lg font-semibold">Back</button>` : '<span></span>';
   const nextBtn = step < 4
-    ? `<button onclick="carmenGoStep(${step + 1})" class="btn-primary rounded-lg px-5 py-2.5 font-medium">Next</button>`
-    : `<a href="#/sell/checkout" class="btn-primary rounded-lg px-5 py-2.5 font-medium inline-block">Continue to checkout</a>`;
+    ? `<button onclick="carmenGoStep(${step + 1})" class="btn-primary rounded-lg px-7 py-4 text-lg font-semibold">Next</button>`
+    : `<a href="#/sell/checkout" class="btn-primary rounded-lg px-7 py-4 text-lg font-semibold inline-block">Continue to checkout</a>`;
 
   app().innerHTML = sectionWrap(`
     <h1 class="font-display text-2xl sm:text-3xl font-bold text-brand-dark mb-1">List your business</h1>
-    <p class="text-sm text-gray-500 mb-6">${state.role === 'carmen' ? 'Prefilled with Horno San Lorenzo\'s details.' : 'Switch "Viewing as" to Carmen (seller) to see this prefilled with demo data.'}</p>
+    <p class="text-base text-gray-600 mb-6">${state.role === 'carmen' ? 'Fill in a few details about your business. You can come back and change anything later.' : 'Switch "Viewing as" to Carmen (seller) to see this prefilled with demo data.'}</p>
 
     <div class="flex gap-0 items-start mb-8">${progressSteps}</div>
 
     <div class="grid lg:grid-cols-3 gap-6">
-      <div class="lg:col-span-2 bg-white border border-gray-200 rounded-xl p-6">
+      <div class="lg:col-span-2 bg-white border border-gray-200 rounded-xl p-6 sm:p-8">
         ${stepHtml}
-        <div class="flex justify-between mt-8">${backBtn}${nextBtn}</div>
+        <div class="flex justify-between mt-10">${backBtn}${nextBtn}</div>
       </div>
       <div class="bg-white border border-gray-200 rounded-xl p-6 h-fit">
-        <h4 class="font-display font-semibold text-brand-dark mb-3">Profile completeness</h4>
-        <div class="progress-track h-2.5 rounded-full overflow-hidden">
+        <h4 class="font-display text-lg font-semibold text-brand-dark mb-3">Profile completeness</h4>
+        <div class="progress-track h-3 rounded-full overflow-hidden">
           <div id="completeness-bar" class="progress-fill h-full rounded-full" style="width:${pct}%"></div>
         </div>
-        <p id="completeness-label" class="text-sm text-gray-600 mt-2">${pct}% complete</p>
-        <p class="text-xs text-gray-400 mt-3">Verified documents and filled fields raise this score. Buyers see higher-completeness dossiers as more trustworthy.</p>
+        <p id="completeness-label" class="text-base text-gray-700 mt-2 font-medium">${pct}% complete</p>
+        <p class="text-sm text-gray-500 mt-3">Verified documents and filled fields raise this score. Buyers see higher-completeness dossiers as more trustworthy.</p>
       </div>
     </div>
   `);
@@ -414,8 +414,8 @@ function renderSellOnboarding() {
 function field(label, value, onInput, full) {
   return `
     <div class="${full ? 'sm:col-span-2' : ''}">
-      <label class="text-sm font-medium text-gray-700 block mb-1">${escapeHtml(label)}</label>
-      <input type="text" value="${escapeHtml(value || '')}" oninput="${onInput}" class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-mid" />
+      <label class="text-base font-semibold text-gray-700 block mb-2">${escapeHtml(label)}</label>
+      <input type="text" value="${escapeHtml(value || '')}" oninput="${onInput}" class="w-full border-2 border-gray-300 rounded-md px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-brand-mid" />
     </div>`;
 }
 
@@ -434,22 +434,22 @@ function renderCheckout() {
   const paid = state.carmen.paid;
   app().innerHTML = sectionWrap(`
     <h1 class="font-display text-2xl sm:text-3xl font-bold text-brand-dark mb-1">Pricing and checkout</h1>
-    <p class="text-gray-600 mb-8">Choose a plan to prepare and list your business.</p>
+    <p class="text-lg text-gray-700 mb-8">Choose a plan to prepare and list your business.</p>
 
     <div class="grid sm:grid-cols-2 gap-5 mb-6">
-      <div class="border border-gray-200 rounded-xl p-6">
-        <h3 class="font-display text-xl font-semibold text-brand-dark">Free</h3>
+      <div class="border-2 border-gray-200 rounded-xl p-6">
+        <h3 class="font-display text-2xl font-semibold text-brand-dark">Free</h3>
         <p class="text-3xl font-bold mt-2">€0</p>
-        <ul class="text-sm text-gray-600 mt-4 space-y-2">
+        <ul class="text-base text-gray-700 mt-4 space-y-3 leading-relaxed">
           <li>&bull; Register and browse the marketplace</li>
           <li>&bull; First interview with a RELEVO adviser</li>
         </ul>
       </div>
       <div class="border-2 border-brand-dark rounded-xl p-6 relative">
-        <span class="absolute -top-3 left-6 bg-brand-dark text-white text-xs px-3 py-1 rounded-full">Recommended</span>
-        <h3 class="font-display text-xl font-semibold text-brand-dark">Preparation package</h3>
+        <span class="absolute -top-3 left-6 bg-brand-dark text-white text-sm px-3 py-1 rounded-full">Recommended</span>
+        <h3 class="font-display text-2xl font-semibold text-brand-dark">Preparation package</h3>
         <p class="text-3xl font-bold mt-2">${fmtEUR(PRICING.prepFee)}</p>
-        <ul class="text-sm text-gray-600 mt-4 space-y-2">
+        <ul class="text-base text-gray-700 mt-4 space-y-3 leading-relaxed">
           <li>&bull; Assigned adviser (${ADVISER.name})</li>
           <li>&bull; Standardised, verified dossier</li>
           <li>&bull; Document verification</li>
@@ -459,32 +459,32 @@ function renderCheckout() {
       </div>
     </div>
 
-    <p class="text-sm text-gray-500 mb-8">Success fee: <strong>6% of the sale price</strong>, only charged if your business is transferred.</p>
+    <p class="text-base text-gray-600 mb-8">Success fee: <strong>6% of the sale price</strong>, only charged if your business is transferred.</p>
 
     ${paid ? `
       <div class="bg-brand-mint border border-brand-mid rounded-xl p-6 text-center">
-        <p class="font-display text-xl font-bold text-brand-dark">Payment confirmed</p>
-        <p class="text-sm text-gray-700 mt-2">Horno San Lorenzo is now live in the marketplace feed.</p>
+        <p class="font-display text-2xl font-bold text-brand-dark">Payment confirmed</p>
+        <p class="text-base text-gray-700 mt-2">Horno San Lorenzo is now live in the marketplace feed.</p>
         <div class="flex flex-col sm:flex-row gap-3 justify-center mt-5">
-          <a href="#/browse" class="btn-primary rounded-lg px-5 py-2.5 font-medium">View the marketplace</a>
-          <a href="#/listing/horno" class="btn-secondary rounded-lg px-5 py-2.5 font-medium">View your live listing</a>
+          <a href="#/browse" class="btn-primary rounded-lg px-6 py-3.5 text-base font-semibold">View the marketplace</a>
+          <a href="#/listing/horno" class="btn-secondary rounded-lg px-6 py-3.5 text-base font-semibold">View your live listing</a>
         </div>
       </div>
     ` : `
       <div class="bg-white border border-gray-200 rounded-xl p-6 max-w-md">
         <div class="flex items-center justify-between mb-4">
-          <h4 class="font-display font-semibold text-brand-dark">Card details</h4>
-          <span class="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full font-medium">Demo: no real payment</span>
+          <h4 class="font-display text-lg font-semibold text-brand-dark">Card details</h4>
+          <span class="text-sm bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full font-medium">Demo: no real payment</span>
         </div>
-        <div class="space-y-3">
-          <input type="text" placeholder="Card holder name" class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm" />
-          <input type="text" placeholder="4242 4242 4242 4242" class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm" />
+        <div class="space-y-4">
+          <input type="text" placeholder="Card holder name" class="w-full border-2 border-gray-300 rounded-md px-4 py-3 text-base" />
+          <input type="text" placeholder="4242 4242 4242 4242" class="w-full border-2 border-gray-300 rounded-md px-4 py-3 text-base" />
           <div class="flex gap-3">
-            <input type="text" placeholder="MM/YY" class="w-1/2 border border-gray-300 rounded-md px-3 py-2 text-sm" />
-            <input type="text" placeholder="CVC" class="w-1/2 border border-gray-300 rounded-md px-3 py-2 text-sm" />
+            <input type="text" placeholder="MM/YY" class="w-1/2 border-2 border-gray-300 rounded-md px-4 py-3 text-base" />
+            <input type="text" placeholder="CVC" class="w-1/2 border-2 border-gray-300 rounded-md px-4 py-3 text-base" />
           </div>
         </div>
-        <button onclick="payNow()" class="btn-primary w-full rounded-lg px-5 py-3 font-semibold mt-5">Pay ${fmtEUR(PRICING.prepFee)}</button>
+        <button onclick="payNow()" class="btn-primary w-full rounded-lg px-5 py-4 text-lg font-semibold mt-5">Pay ${fmtEUR(PRICING.prepFee)}</button>
       </div>
     `}
   `);
@@ -1011,26 +1011,26 @@ function renderSellerDashboard() {
 
   app().innerHTML = sectionWrap(`
     <h1 class="font-display text-2xl sm:text-3xl font-bold text-brand-dark mb-1">Seller dashboard</h1>
-    <p class="text-gray-500 mb-6">Horno San Lorenzo</p>
+    <p class="text-lg text-gray-600 mb-6">Horno San Lorenzo</p>
 
     <div class="grid sm:grid-cols-4 gap-4 mb-6">
-      <div class="bg-white border border-gray-200 rounded-xl p-4"><p class="text-xs text-gray-500">Status</p><p class="font-display text-xl font-bold text-brand-dark mt-1">${live ? 'Live' : 'Draft'}</p></div>
-      <div class="bg-white border border-gray-200 rounded-xl p-4"><p class="text-xs text-gray-500">Views this week</p><p class="font-display text-xl font-bold text-brand-dark mt-1">169</p></div>
-      <div class="bg-white border border-gray-200 rounded-xl p-4"><p class="text-xs text-gray-500">Saves</p><p class="font-display text-xl font-bold text-brand-dark mt-1">14</p></div>
-      <div class="bg-white border border-gray-200 rounded-xl p-4"><p class="text-xs text-gray-500">Screened buyers</p><p class="font-display text-xl font-bold text-brand-dark mt-1">${state.lucia.approved ? 1 : 0}</p></div>
+      <div class="bg-white border border-gray-200 rounded-xl p-5"><p class="text-sm text-gray-600">Status</p><p class="font-display text-2xl font-bold text-brand-dark mt-1">${live ? 'Live' : 'Draft'}</p></div>
+      <div class="bg-white border border-gray-200 rounded-xl p-5"><p class="text-sm text-gray-600">Views this week</p><p class="font-display text-2xl font-bold text-brand-dark mt-1">169</p></div>
+      <div class="bg-white border border-gray-200 rounded-xl p-5"><p class="text-sm text-gray-600">Saves</p><p class="font-display text-2xl font-bold text-brand-dark mt-1">14</p></div>
+      <div class="bg-white border border-gray-200 rounded-xl p-5"><p class="text-sm text-gray-600">Screened buyers</p><p class="font-display text-2xl font-bold text-brand-dark mt-1">${state.lucia.approved ? 1 : 0}</p></div>
     </div>
 
     <div class="bg-white border border-gray-200 rounded-xl p-6 mb-6">
-      <h3 class="font-display font-semibold text-brand-dark mb-4">Views, last 7 days</h3>
+      <h3 class="font-display text-lg font-semibold text-brand-dark mb-4">Views, last 7 days</h3>
       <svg viewBox="0 0 224 90" class="w-full max-w-md h-28">${bars}</svg>
     </div>
 
     <div class="bg-white border border-gray-200 rounded-xl p-6 flex items-center justify-between max-w-md">
       <div>
-        <p class="font-medium text-gray-800">Confidential mode</p>
-        <p class="text-xs text-gray-500">Only screened buyers see your full details.</p>
+        <p class="text-base font-semibold text-gray-800">Confidential mode</p>
+        <p class="text-sm text-gray-500 mt-0.5">Only screened buyers see your full details.</p>
       </div>
-      <input type="checkbox" ${state.carmen.confidentialMode ? 'checked' : ''} onchange="toggleConfidentialMode()" class="w-5 h-5" />
+      <input type="checkbox" ${state.carmen.confidentialMode ? 'checked' : ''} onchange="toggleConfidentialMode()" class="w-7 h-7" />
     </div>
   `);
 }
