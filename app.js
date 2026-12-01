@@ -18,6 +18,7 @@ function getInitialState() {
       documents: JSON.parse(JSON.stringify(DOCUMENTS_CHECKLIST_SEED)),
       paid: false,
       confidentialMode: true,
+      helpCall: { slot: null, booked: false },
     },
     listingStatus: { horno: 'draft' },
     lucia: {
@@ -365,6 +366,85 @@ function carmenUploadDoc(docId) {
 }
 window.carmenUploadDoc = carmenUploadDoc;
 
+let helpCallPanelOpen = false;
+
+function toggleHelpCallPanel() {
+  helpCallPanelOpen = !helpCallPanelOpen;
+  renderSellOnboarding();
+}
+window.toggleHelpCallPanel = toggleHelpCallPanel;
+
+function pickHelpCallSlot(slotId) {
+  state.carmen.helpCall.slot = slotId;
+  saveState();
+  renderSellOnboarding();
+}
+window.pickHelpCallSlot = pickHelpCallSlot;
+
+function bookHelpCall() {
+  if (!state.carmen.helpCall.slot) {
+    toast('Please choose a time first.');
+    return;
+  }
+  state.carmen.helpCall.booked = true;
+  helpCallPanelOpen = false;
+  saveState();
+  renderSellOnboarding();
+  toast('Your call is booked.');
+}
+window.bookHelpCall = bookHelpCall;
+
+function changeHelpCall() {
+  state.carmen.helpCall.booked = false;
+  helpCallPanelOpen = true;
+  saveState();
+  renderSellOnboarding();
+}
+window.changeHelpCall = changeHelpCall;
+
+function renderHelpCallCard() {
+  const hc = state.carmen.helpCall;
+  if (hc.booked) {
+    const slotLabel = HELP_CALL_SLOTS.find((s) => s.id === hc.slot)?.label;
+    return `
+      <div class="bg-brand-mint border-2 border-brand-mid rounded-xl p-6 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p class="text-lg font-semibold text-brand-dark">📞 Call booked with ${ADVISER.name}</p>
+          <p class="text-base text-gray-700 mt-1">${ADVISER.name} will call you ${escapeHtml(slotLabel || '')} to help fill in your profile together.</p>
+        </div>
+        <button onclick="changeHelpCall()" class="btn-secondary rounded-lg px-5 py-3 text-base font-semibold whitespace-nowrap">Change time</button>
+      </div>`;
+  }
+
+  if (helpCallPanelOpen) {
+    const s = hc.slot;
+    return `
+      <div class="bg-white border-2 border-brand-dark rounded-xl p-6 mb-6">
+        <p class="text-lg font-semibold text-brand-dark mb-1">Pick a time for ${ADVISER.name} to call you</p>
+        <p class="text-base text-gray-600 mb-4">We'll go through your profile together on the phone, step by step.</p>
+        <div class="space-y-2 mb-5">
+          ${HELP_CALL_SLOTS.map((slot) => `
+            <label class="flex items-center gap-3 border-2 ${s === slot.id ? 'border-brand-dark bg-brand-mint/40' : 'border-gray-200'} rounded-lg px-4 py-3 text-base cursor-pointer">
+              <input type="radio" name="help-slot" ${s === slot.id ? 'checked' : ''} onchange="pickHelpCallSlot('${slot.id}')" class="w-5 h-5" /> ${escapeHtml(slot.label)}
+            </label>`).join('')}
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <button onclick="bookHelpCall()" class="btn-primary rounded-lg px-6 py-3.5 text-base font-semibold">Confirm call</button>
+          <button onclick="toggleHelpCallPanel()" class="btn-secondary rounded-lg px-6 py-3.5 text-base font-semibold">Cancel</button>
+        </div>
+      </div>`;
+  }
+
+  return `
+    <div class="bg-brand-mint border-2 border-brand-mid rounded-xl p-6 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <p class="text-lg font-semibold text-brand-dark">Prefer to talk to someone?</p>
+        <p class="text-base text-gray-700 mt-1">Book a free call with ${ADVISER.name} and we'll help you fill in your profile together. Or just phone us: <strong>${HELP_PHONE}</strong> (Mon&ndash;Fri, 9am&ndash;6pm).</p>
+      </div>
+      <button onclick="toggleHelpCallPanel()" class="btn-primary rounded-lg px-6 py-3.5 text-base font-semibold whitespace-nowrap">Book a free call</button>
+    </div>`;
+}
+
 function renderSellOnboarding() {
   ensureCarmenPrefill();
   const c = state.carmen;
@@ -455,11 +535,17 @@ function renderSellOnboarding() {
     ? `<button onclick="carmenGoStep(${step + 1})" class="btn-primary rounded-lg px-7 py-4 text-lg font-semibold">Next</button>`
     : `<a href="#/sell/checkout" class="btn-primary rounded-lg px-7 py-4 text-lg font-semibold inline-block">Continue to checkout</a>`;
 
-  setSpeakText(speakSummary);
+  const hc = state.carmen.helpCall;
+  const helpCallSpoken = hc.booked
+    ? `You have a call booked with ${ADVISER.name} ${HELP_CALL_SLOTS.find((s) => s.id === hc.slot)?.label || ''} to help with your profile. `
+    : `If you'd rather talk to someone, there's a button near the top of this page to book a free call with ${ADVISER.name}, or you can phone us directly on ${HELP_PHONE}. `;
+  setSpeakText(helpCallSpoken + speakSummary);
 
   app().innerHTML = sectionWrap(`
     <h1 class="font-display text-2xl sm:text-3xl font-bold text-brand-dark mb-1">List your business</h1>
     <p class="text-base text-gray-600 mb-6">${state.role === 'carmen' ? 'Fill in a few details about your business. You can come back and change anything later.' : 'Switch "Viewing as" to Carmen (seller) to see this prefilled with demo data.'}</p>
+
+    ${renderHelpCallCard()}
 
     <div class="flex gap-0 items-start mb-8">${progressSteps}</div>
 

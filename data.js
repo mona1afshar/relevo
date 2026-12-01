@@ -210,6 +210,15 @@ const SLOTS_SEED = [
   { id: 'slot-4', label: 'Mon 8 Dec, 11:00' },
 ];
 
+const HELP_CALL_SLOTS = [
+  { id: 'help-1', label: 'Today, 16:00' },
+  { id: 'help-2', label: 'Tomorrow, 10:00' },
+  { id: 'help-3', label: 'Tomorrow, 15:00' },
+  { id: 'help-4', label: 'Wed 2 Dec, 11:00' },
+];
+
+const HELP_PHONE = '900 123 456';
+
 const CARMEN_PREFILL = {
   basics: {
     name: 'Horno San Lorenzo',
